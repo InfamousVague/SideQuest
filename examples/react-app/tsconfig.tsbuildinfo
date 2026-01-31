@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/achievements/definitions.ts","./src/components/achievementcard.tsx","./src/components/achievementlist.tsx","./src/components/progressbar.tsx","./src/components/statspanel.tsx","./src/components/toast.tsx","./src/components/triggerpanel.tsx","./src/components/index.ts","./src/context/sidequestcontext.tsx"],"version":"5.9.3"}

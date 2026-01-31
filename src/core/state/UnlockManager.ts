@@ -196,7 +196,7 @@ export class UnlockManager {
    *
    * @remarks
    * Use with caution - this removes all unlock records permanently.
-   * Primarily useful for testing or "new game plus" functionality.
+   * Primarily useful for testing or fresh-start functionality.
    */
   async reset(): Promise<void> {
     const state = this.getState();

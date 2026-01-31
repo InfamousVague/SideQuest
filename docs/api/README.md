@@ -284,6 +284,32 @@ const triggers = all.filter(a => a.type === AchievementType.Trigger);
 
 ---
 
+### `unregister()`
+
+```typescript
+unregister(id: string): boolean
+```
+
+Unregisters an achievement definition.
+
+**Parameters:**
+
+| Name | Type | Description |
+|------|------|-------------|
+| `id` | `string` | The achievement ID to unregister |
+
+**Returns:** `true` if unregistered, `false` if not found.
+
+> **Note:** This removes the definition but not stored unlock/progress data. Re-registering the same ID will restore its previous state.
+
+**Example:**
+
+```typescript
+quest.unregister('old-achievement');
+```
+
+---
+
 ## Unlock Tracking
 
 ### `unlock()`
@@ -546,7 +572,7 @@ Resets all unlock and progress state.
 
 ## Trigger Processing
 
-Trigger processing automates achievement updates based on game events. Instead of manually tracking progress and unlocking achievements, you emit triggers and SideQuest handles the rest.
+Trigger processing automates achievement updates based on application events. Instead of manually tracking progress and unlocking achievements, you emit triggers and SideQuest handles the rest.
 
 ### `emit()`
 
@@ -665,20 +691,20 @@ quest.register({
   type: AchievementType.Trigger,
   id: 'welcome',
   name: 'Welcome!',
-  trigger: 'game:start',
+  trigger: 'app:start',
 });
-await quest.emit('game:start'); // Unlocks immediately
+await quest.emit('app:start'); // Unlocks immediately
 
 // Incremental - tracks progress
 quest.register({
   type: AchievementType.Incremental,
   id: 'veteran',
   name: 'Veteran',
-  trigger: 'game:complete',
+  trigger: 'session:complete',
   target: 100,
   increment: 1,
 });
-await quest.emit('game:complete'); // Progress: 0 -> 1
+await quest.emit('session:complete'); // Progress: 0 -> 1
 
 // Timed - time-limited challenge
 quest.register({
@@ -719,6 +745,165 @@ quest.register({
 });
 const result = await quest.emit('item:collected', { value: 15 });
 console.log(result.achievements[0].tiersUnlocked); // ['bronze']
+```
+
+---
+
+## Prerequisites
+
+Achievements can require other achievements to be unlocked before they can unlock. This enables "meta" achievements like completionist rewards or trophy hunter challenges.
+
+### `requires`
+
+```typescript
+requires?: string[]
+```
+
+Array of achievement IDs that must be unlocked before this achievement can auto-unlock.
+
+**Example:**
+
+```typescript
+// Requires specific achievements
+quest.register({
+  type: AchievementType.Trigger,
+  id: 'completionist',
+  name: 'Completionist',
+  description: 'Complete all story achievements',
+  trigger: 'never:used', // Auto-unlocks via prerequisites
+  requires: ['chapter-1', 'chapter-2', 'chapter-3'],
+});
+
+// When all required achievements unlock, this auto-unlocks
+await quest.unlock('chapter-1');
+await quest.unlock('chapter-2');
+await quest.unlock('chapter-3');
+// 'completionist' is now unlocked!
+```
+
+---
+
+### `group`
+
+```typescript
+group?: string
+```
+
+Optional group/category for organizing achievements. Used with `requiredGroup` to count unlocks from specific categories.
+
+**Example:**
+
+```typescript
+quest.register({
+  id: 'first-trade',
+  group: 'trading',
+  // ...
+});
+quest.register({
+  id: 'market-master',
+  group: 'trading',
+  // ...
+});
+```
+
+---
+
+### `requiredUnlockCount`
+
+```typescript
+requiredUnlockCount?: number
+```
+
+Number of achievements that must be unlocked before this achievement can auto-unlock. Useful for "trophy hunter" style achievements.
+
+**Example:**
+
+```typescript
+// Unlock 10 achievements of any kind
+quest.register({
+  type: AchievementType.Trigger,
+  id: 'trophy-hunter',
+  name: 'Trophy Hunter',
+  description: 'Unlock 10 achievements',
+  trigger: 'never:used',
+  requiredUnlockCount: 10,
+});
+```
+
+---
+
+### `requiredGroup`
+
+```typescript
+requiredGroup?: string
+```
+
+When set with `requiredUnlockCount`, only counts achievements from this group.
+
+**Example:**
+
+```typescript
+// Unlock 5 achievements from the 'trading' group
+quest.register({
+  type: AchievementType.Trigger,
+  id: 'trading-master',
+  name: 'Trading Master',
+  description: 'Unlock 5 trading achievements',
+  trigger: 'never:used',
+  requiredUnlockCount: 5,
+  requiredGroup: 'trading',
+});
+```
+
+---
+
+### Combining Requirements
+
+Both `requires` and `requiredUnlockCount` can be used together. Both conditions must be met.
+
+```typescript
+quest.register({
+  type: AchievementType.Trigger,
+  id: 'true-completionist',
+  name: 'True Completionist',
+  description: 'Complete story and unlock 50 achievements',
+  trigger: 'never:used',
+  requires: ['story-complete', 'boss-defeated'],
+  requiredUnlockCount: 50,
+});
+```
+
+---
+
+### Cascading Unlocks
+
+Prerequisites can chain together. Unlocking one achievement may trigger a cascade of auto-unlocks.
+
+```typescript
+quest.register({
+  type: AchievementType.Trigger,
+  id: 'base',
+  name: 'Base',
+  trigger: 'base:trigger',
+});
+quest.register({
+  type: AchievementType.Trigger,
+  id: 'tier-1',
+  name: 'Tier 1',
+  trigger: 'never:used',
+  requires: ['base'],
+});
+quest.register({
+  type: AchievementType.Trigger,
+  id: 'tier-2',
+  name: 'Tier 2',
+  trigger: 'never:used',
+  requires: ['tier-1'],
+});
+
+// Unlocking 'base' cascades to unlock 'tier-1' and 'tier-2'
+await quest.emit('base:trigger');
+// All three are now unlocked!
 ```
 
 ---

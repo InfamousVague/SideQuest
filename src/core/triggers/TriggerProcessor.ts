@@ -12,16 +12,16 @@
  */
 
 import {
-  type Achievement,
-  AchievementType,
-  type TieredAchievement,
-  type TimedAchievement,
-  type StreakAchievement,
-} from '../achievements/index.js';
+  type Bounty,
+  BountyType,
+  type TieredBounty,
+  type TimedBounty,
+  type StreakBounty,
+} from '../bounties/index.js';
 import type {
   TriggerPayload,
   TriggerResult,
-  AchievementProcessResult,
+  BountyProcessResult,
   TriggerProcessorConfig,
 } from './types.js';
 
@@ -45,16 +45,16 @@ export class TriggerProcessor {
   rebuildIndex(): void {
     this.triggerIndex.clear();
 
-    for (const achievement of this.config.getAllAchievements()) {
-      this.indexAchievement(achievement);
+    for (const bounty of this.config.getAllBounties()) {
+      this.indexBounty(bounty);
     }
   }
 
   /**
-   * Adds a single achievement to the trigger index.
+   * Adds a single bounty to the trigger index.
    */
-  indexAchievement(achievement: Achievement): void {
-    const trigger = this.getTriggerName(achievement);
+  indexBounty(bounty: Bounty): void {
+    const trigger = this.getTriggerName(bounty);
     if (!trigger) return;
 
     let ids = this.triggerIndex.get(trigger);
@@ -62,26 +62,26 @@ export class TriggerProcessor {
       ids = new Set();
       this.triggerIndex.set(trigger, ids);
     }
-    ids.add(achievement.id);
+    ids.add(bounty.id);
 
-    // Also index startTrigger for timed achievements
-    if (achievement.type === AchievementType.Timed && achievement.startTrigger) {
-      let startIds = this.triggerIndex.get(achievement.startTrigger);
+    // Also index startTrigger for timed bounties
+    if (bounty.type === BountyType.Timed && bounty.startTrigger) {
+      let startIds = this.triggerIndex.get(bounty.startTrigger);
       if (!startIds) {
         startIds = new Set();
-        this.triggerIndex.set(achievement.startTrigger, startIds);
+        this.triggerIndex.set(bounty.startTrigger, startIds);
       }
-      startIds.add(achievement.id);
+      startIds.add(bounty.id);
     }
 
-    // Also index resetTrigger for streak achievements
-    if (achievement.type === AchievementType.Streak && achievement.resetTrigger) {
-      let resetIds = this.triggerIndex.get(achievement.resetTrigger);
+    // Also index resetTrigger for streak bounties
+    if (bounty.type === BountyType.Streak && bounty.resetTrigger) {
+      let resetIds = this.triggerIndex.get(bounty.resetTrigger);
       if (!resetIds) {
         resetIds = new Set();
-        this.triggerIndex.set(achievement.resetTrigger, resetIds);
+        this.triggerIndex.set(bounty.resetTrigger, resetIds);
       }
-      resetIds.add(achievement.id);
+      resetIds.add(bounty.id);
     }
   }
 
@@ -95,11 +95,11 @@ export class TriggerProcessor {
   }
 
   /**
-   * Gets the trigger name from an achievement.
+   * Gets the trigger name from a bounty.
    */
-  private getTriggerName(achievement: Achievement): string | undefined {
-    if ('trigger' in achievement) {
-      return achievement.trigger;
+  private getTriggerName(bounty: Bounty): string | undefined {
+    if ('trigger' in bounty) {
+      return bounty.trigger;
     }
     return undefined;
   }
@@ -120,33 +120,33 @@ export class TriggerProcessor {
       processed: 0,
       unlocked: 0,
       progressUpdated: 0,
-      achievements: [],
+      bounties: [],
     };
 
     // Get all achievement IDs that match this trigger
-    const achievementIds = this.triggerIndex.get(trigger);
-    if (!achievementIds || achievementIds.size === 0) {
+    const bountyIds = this.triggerIndex.get(trigger);
+    if (!bountyIds || bountyIds.size === 0) {
       return result;
     }
 
     // Process each matching achievement
-    for (const id of achievementIds) {
-      const achievement = this.config.getAchievement(id);
-      if (!achievement) continue;
+    for (const id of bountyIds) {
+      const bounty = this.config.getBounty(id);
+      if (!bounty) continue;
 
-      const achievementResult = await this.processAchievement(
-        achievement,
+      const bountyResult = await this.processBounty(
+        bounty,
         trigger,
         payload
       );
 
-      result.achievements.push(achievementResult);
+      result.bounties.push(bountyResult);
       result.processed++;
 
-      if (achievementResult.unlocked) {
+      if (bountyResult.unlocked) {
         result.unlocked++;
       }
-      if (achievementResult.progressUpdated) {
+      if (bountyResult.progressUpdated) {
         result.progressUpdated++;
       }
     }
@@ -155,20 +155,20 @@ export class TriggerProcessor {
   }
 
   /**
-   * Processes a single achievement for a trigger.
+   * Processes a single bounty for a trigger.
    */
-  private async processAchievement(
-    achievement: Achievement,
+  private async processBounty(
+    bounty: Bounty,
     trigger: string,
     payload: TriggerPayload
-  ): Promise<AchievementProcessResult> {
-    // Skip if already unlocked (for non-tiered achievements)
+  ): Promise<BountyProcessResult> {
+    // Skip if already unlocked (for non-tiered bounties)
     if (
-      achievement.type !== AchievementType.Tiered &&
-      this.config.isUnlocked(achievement.id)
+      bounty.type !== BountyType.Tiered &&
+      this.config.isUnlocked(bounty.id)
     ) {
       return {
-        achievement,
+        bounty,
         unlocked: false,
         progressUpdated: false,
         skipped: true,
@@ -176,43 +176,43 @@ export class TriggerProcessor {
       };
     }
 
-    switch (achievement.type) {
-      case AchievementType.Trigger:
-        return this.processTriggerAchievement(achievement);
+    switch (bounty.type) {
+      case BountyType.Trigger:
+        return this.processTriggerBounty(bounty);
 
-      case AchievementType.Incremental:
-        return this.processIncrementalAchievement(achievement, payload);
+      case BountyType.Incremental:
+        return this.processIncrementalBounty(bounty, payload);
 
-      case AchievementType.Timed:
-        return this.processTimedAchievement(achievement, trigger, payload);
+      case BountyType.Timed:
+        return this.processTimedBounty(bounty, trigger, payload);
 
-      case AchievementType.Streak:
-        return this.processStreakAchievement(achievement, trigger, payload);
+      case BountyType.Streak:
+        return this.processStreakBounty(bounty, trigger, payload);
 
-      case AchievementType.Tiered:
-        return this.processTieredAchievement(achievement, payload);
+      case BountyType.Tiered:
+        return this.processTieredBounty(bounty, payload);
 
       default:
         return {
-          achievement,
+          bounty,
           unlocked: false,
           progressUpdated: false,
           skipped: true,
-          skipReason: 'Unknown achievement type',
+          skipReason: 'Unknown bounty type',
         };
     }
   }
 
   /**
-   * Processes a trigger achievement (immediate unlock).
+   * Processes a trigger bounty (immediate unlock).
    */
-  private async processTriggerAchievement(
-    achievement: Achievement
-  ): Promise<AchievementProcessResult> {
-    const { unlocked, record } = await this.config.unlock(achievement.id);
+  private async processTriggerBounty(
+    bounty: Bounty
+  ): Promise<BountyProcessResult> {
+    const { unlocked, record } = await this.config.unlock(bounty.id);
 
     return {
-      achievement,
+      bounty,
       unlocked,
       progressUpdated: false,
       unlockRecord: record,
@@ -222,84 +222,102 @@ export class TriggerProcessor {
   }
 
   /**
-   * Processes an incremental achievement (progress toward target).
+   * Processes an incremental bounty (progress toward target).
    */
-  private async processIncrementalAchievement(
-    achievement: Achievement,
+  private async processIncrementalBounty(
+    bounty: Bounty,
     payload: TriggerPayload
-  ): Promise<AchievementProcessResult> {
+  ): Promise<BountyProcessResult> {
     const increment =
-      payload.value ?? ('increment' in achievement ? achievement.increment : 1) ?? 1;
+      payload.value ?? ('increment' in bounty ? bounty.increment : 1) ?? 1;
 
     const { previous, current } = await this.config.incrementProgress(
-      achievement.id,
+      bounty.id,
       increment
     );
 
-    const target = this.config.getMaxTarget(achievement);
+    const target = this.config.getMaxTarget(bounty);
     const shouldUnlock = current >= target;
 
     let unlocked = false;
     let unlockRecord;
 
     if (shouldUnlock) {
-      const result = await this.config.unlock(achievement.id);
+      const result = await this.config.unlock(bounty.id);
       unlocked = result.unlocked;
       unlockRecord = result.record;
     }
 
     return {
-      achievement,
+      bounty,
       unlocked,
       progressUpdated: true,
       previousProgress: previous,
       currentProgress: current,
       unlockRecord,
-      progressRecord: this.config.getProgressRecord(achievement.id),
+      progressRecord: this.config.getProgressRecord(bounty.id),
       skipped: false,
     };
   }
 
   /**
-   * Processes a timed achievement (time-limited progress).
+   * Processes a timed bounty (time-limited progress).
    */
-  private async processTimedAchievement(
-    achievement: TimedAchievement,
+  private async processTimedBounty(
+    bounty: TimedBounty,
     trigger: string,
     payload: TriggerPayload
-  ): Promise<AchievementProcessResult> {
+  ): Promise<BountyProcessResult> {
     const now = Date.now();
-    const progressRecord = this.config.getProgressRecord(achievement.id);
+    const progressRecord = this.config.getProgressRecord(bounty.id);
+
+    // Check if deadline has passed (absolute timestamp constraint)
+    if (bounty.deadline && now > bounty.deadline) {
+      // Deadline passed, reset progress if any exists
+      if (progressRecord) {
+        await this.config.resetProgress(bounty.id);
+      }
+
+      return {
+        bounty,
+        unlocked: false,
+        progressUpdated: !!progressRecord,
+        previousProgress: progressRecord?.current ?? 0,
+        currentProgress: 0,
+        skipped: true,
+        skipReason: 'Deadline passed',
+      };
+    }
 
     // Check if this is the start trigger
-    if (achievement.startTrigger === trigger) {
+    if (bounty.startTrigger === trigger) {
       // Reset progress to start fresh timer
-      await this.config.resetProgress(achievement.id);
+      await this.config.resetProgress(bounty.id);
       const { previous, current } = await this.config.incrementProgress(
-        achievement.id,
+        bounty.id,
         0
       );
 
       return {
-        achievement,
+        bounty,
         unlocked: false,
         progressUpdated: true,
         previousProgress: previous,
         currentProgress: current,
-        progressRecord: this.config.getProgressRecord(achievement.id),
+        progressRecord: this.config.getProgressRecord(bounty.id),
         skipped: false,
       };
     }
 
-    // Check if timer has expired
-    if (progressRecord?.startedAt) {
+    // Check if duration-based timer has expired
+    if (bounty.timeLimit && progressRecord?.startedAt) {
       const elapsed = now - progressRecord.startedAt;
-      if (elapsed > achievement.timeLimit) {
+      if (elapsed > bounty.timeLimit) {
         // Timer expired, reset progress
-        await this.config.resetProgress(achievement.id);
+        await this.config.resetProgress(bounty.id);
 
         return {
-          achievement,
+          bounty,
           unlocked: false,
           progressUpdated: true,
           previousProgress: progressRecord.current,
@@ -311,53 +329,53 @@ export class TriggerProcessor {
     }
 
     // Process like incremental
-    const increment = payload.value ?? achievement.increment ?? 1;
+    const increment = payload.value ?? bounty.increment ?? 1;
     const { previous, current } = await this.config.incrementProgress(
-      achievement.id,
+      bounty.id,
       increment
     );
 
-    const target = achievement.target;
+    const target = bounty.target;
     const shouldUnlock = current >= target;
 
     let unlocked = false;
     let unlockRecord;
 
     if (shouldUnlock) {
-      const result = await this.config.unlock(achievement.id);
+      const result = await this.config.unlock(bounty.id);
       unlocked = result.unlocked;
       unlockRecord = result.record;
     }
 
     return {
-      achievement,
+      bounty,
       unlocked,
       progressUpdated: true,
       previousProgress: previous,
       currentProgress: current,
       unlockRecord,
-      progressRecord: this.config.getProgressRecord(achievement.id),
+      progressRecord: this.config.getProgressRecord(bounty.id),
       skipped: false,
     };
   }
 
   /**
-   * Processes a streak achievement (consecutive actions).
+   * Processes a streak bounty (consecutive actions).
    */
-  private async processStreakAchievement(
-    achievement: StreakAchievement,
+  private async processStreakBounty(
+    bounty: StreakBounty,
     trigger: string,
     payload: TriggerPayload
-  ): Promise<AchievementProcessResult> {
+  ): Promise<BountyProcessResult> {
     const now = Date.now();
-    const progressRecord = this.config.getProgressRecord(achievement.id);
+    const progressRecord = this.config.getProgressRecord(bounty.id);
 
     // Check if this is the reset trigger
-    if (achievement.resetTrigger === trigger) {
-      await this.config.resetProgress(achievement.id);
+    if (bounty.resetTrigger === trigger) {
+      await this.config.resetProgress(bounty.id);
 
       return {
-        achievement,
+        bounty,
         unlocked: false,
         progressUpdated: true,
         previousProgress: progressRecord?.current ?? 0,
@@ -368,87 +386,87 @@ export class TriggerProcessor {
     }
 
     // Check if streak has expired due to maxInterval
-    if (progressRecord?.lastUpdatedAt && achievement.maxInterval) {
+    if (progressRecord?.lastUpdatedAt && bounty.maxInterval) {
       const elapsed = now - progressRecord.lastUpdatedAt;
-      if (elapsed > achievement.maxInterval) {
+      if (elapsed > bounty.maxInterval) {
         // Streak broken, reset and start fresh
-        await this.config.resetProgress(achievement.id);
+        await this.config.resetProgress(bounty.id);
       }
     }
 
     // Increment streak
     const { previous, current } = await this.config.incrementProgress(
-      achievement.id,
+      bounty.id,
       1
     );
 
-    const target = achievement.target;
+    const target = bounty.target;
     const shouldUnlock = current >= target;
 
     let unlocked = false;
     let unlockRecord;
 
     if (shouldUnlock) {
-      const result = await this.config.unlock(achievement.id);
+      const result = await this.config.unlock(bounty.id);
       unlocked = result.unlocked;
       unlockRecord = result.record;
     }
 
     return {
-      achievement,
+      bounty,
       unlocked,
       progressUpdated: true,
       previousProgress: previous,
       currentProgress: current,
       unlockRecord,
-      progressRecord: this.config.getProgressRecord(achievement.id),
+      progressRecord: this.config.getProgressRecord(bounty.id),
       skipped: false,
     };
   }
 
   /**
-   * Processes a tiered achievement (multiple levels).
+   * Processes a tiered bounty (multiple levels).
    */
-  private async processTieredAchievement(
-    achievement: TieredAchievement,
+  private async processTieredBounty(
+    bounty: TieredBounty,
     payload: TriggerPayload
-  ): Promise<AchievementProcessResult> {
-    const increment = payload.value ?? achievement.increment ?? 1;
+  ): Promise<BountyProcessResult> {
+    const increment = payload.value ?? bounty.increment ?? 1;
 
     const { previous, current } = await this.config.incrementProgress(
-      achievement.id,
+      bounty.id,
       increment
     );
 
     // Check which tiers are newly unlocked
     const tiersUnlocked: string[] = [];
-    for (const tier of achievement.tiers) {
+    for (const tier of bounty.tiers) {
       if (previous < tier.target && current >= tier.target) {
         tiersUnlocked.push(tier.id);
       }
     }
 
-    // Unlock main achievement if highest tier reached
-    const maxTarget = this.config.getMaxTarget(achievement);
-    const shouldUnlock = current >= maxTarget && !this.config.isUnlocked(achievement.id);
+    // Unlock main bounty if highest tier reached
+    const maxTarget = this.config.getMaxTarget(bounty);
+    const shouldUnlock = current >= maxTarget && !this.config.isUnlocked(bounty.id);
 
     let unlocked = false;
     let unlockRecord;
 
     if (shouldUnlock) {
-      const result = await this.config.unlock(achievement.id);
+      const result = await this.config.unlock(bounty.id);
       unlocked = result.unlocked;
       unlockRecord = result.record;
     }
 
     return {
-      achievement,
+      bounty,
       unlocked,
       progressUpdated: true,
       previousProgress: previous,
       currentProgress: current,
       unlockRecord,
-      progressRecord: this.config.getProgressRecord(achievement.id),
+      progressRecord: this.config.getProgressRecord(bounty.id),
       tiersUnlocked: tiersUnlocked.length > 0 ? tiersUnlocked : undefined,
       skipped: false,
     };

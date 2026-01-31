@@ -60,10 +60,10 @@ const hotStreak: StreakAchievement = {
   type: AchievementType.Streak,
   id: 'hot-streak',
   name: 'Hot Streak',
-  description: 'Win 5 games in a row',
-  trigger: 'game:win',
+  description: 'Complete 5 challenges in a row',
+  trigger: 'challenge:complete',
   target: 5,
-  resetTrigger: 'game:lose',
+  resetTrigger: 'challenge:fail',
   points: 75,
 };
 ```
@@ -93,8 +93,8 @@ When `resetTrigger` is defined, the streak resets to zero when that event fires:
 
 ```typescript
 {
-  trigger: 'game:win',
-  resetTrigger: 'game:lose',  // Losing breaks the streak
+  trigger: 'challenge:complete',
+  resetTrigger: 'challenge:fail',  // Failing breaks the streak
 }
 ```
 

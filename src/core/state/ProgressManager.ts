@@ -214,7 +214,7 @@ export class ProgressManager {
    *
    * @returns Array of achievement IDs with progress
    */
-  getAchievementIdsWithProgress(): string[] {
+  getBountyIdsWithProgress(): string[] {
     return Object.keys(this.getState().progress);
   }
 

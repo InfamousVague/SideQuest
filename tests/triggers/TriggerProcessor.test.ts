@@ -2,17 +2,17 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import {
   TriggerProcessor,
   type TriggerProcessorConfig,
-  type Achievement,
-  AchievementType,
-  type TieredAchievement,
-  type TimedAchievement,
-  type StreakAchievement,
+  type Bounty,
+  BountyType,
+  type TieredBounty,
+  type TimedBounty,
+  type StreakBounty,
   type UnlockRecord,
   type ProgressRecord,
 } from '../../src/core/index.js';
 
 describe('TriggerProcessor', () => {
-  let achievements: Map<string, Achievement>;
+  let achievements: Map<string, Bounty>;
   let unlocks: Map<string, UnlockRecord>;
   let progress: Map<string, ProgressRecord>;
   let config: TriggerProcessorConfig;
@@ -24,8 +24,8 @@ describe('TriggerProcessor', () => {
     progress = new Map();
 
     config = {
-      getAchievement: (id) => achievements.get(id),
-      getAllAchievements: () => Array.from(achievements.values()),
+      getBounty: (id) => achievements.get(id),
+      getAllBounties: () => Array.from(achievements.values()),
       isUnlocked: (id) => unlocks.has(id),
       unlock: async (id) => {
         if (unlocks.has(id)) {
@@ -56,17 +56,17 @@ describe('TriggerProcessor', () => {
         }
         return false;
       },
-      getMaxTarget: (achievement) => {
-        if ('tiers' in achievement) {
-          const tiered = achievement as TieredAchievement;
+      getMaxTarget: (bounty) => {
+        if ('tiers' in bounty) {
+          const tiered = bounty as TieredBounty;
           return Math.max(...tiered.tiers.map((t) => t.target));
         }
-        if ('target' in achievement) {
-          return (achievement as { target: number }).target;
+        if ('target' in bounty) {
+          return (bounty as { target: number }).target;
         }
         return 0;
       },
-      hasProgress: (achievement) => achievement.type !== AchievementType.Trigger,
+      hasProgress: (bounty) => bounty.type !== BountyType.Trigger,
     };
 
     processor = new TriggerProcessor(config);
@@ -75,14 +75,14 @@ describe('TriggerProcessor', () => {
   describe('rebuildIndex()', () => {
     it('should build index from all achievements', () => {
       achievements.set('a', {
-        type: AchievementType.Trigger,
+        type: BountyType.Trigger,
         id: 'a',
         name: 'A',
         description: 'Test A',
         trigger: 'test:trigger',
       });
       achievements.set('b', {
-        type: AchievementType.Trigger,
+        type: BountyType.Trigger,
         id: 'b',
         name: 'B',
         description: 'Test B',
@@ -98,26 +98,26 @@ describe('TriggerProcessor', () => {
     });
   });
 
-  describe('indexAchievement()', () => {
-    it('should add achievement to trigger index', async () => {
-      const achievement = {
-        type: AchievementType.Trigger,
+  describe('indexBounty()', () => {
+    it('should add bounty to trigger index', async () => {
+      const bounty = {
+        type: BountyType.Trigger,
         id: 'test',
         name: 'Test',
         description: 'Test',
         trigger: 'my:trigger',
       };
-      achievements.set('test', achievement);
-      processor.indexAchievement(achievement);
+      achievements.set('test', bounty);
+      processor.indexBounty(bounty);
 
       const result = await processor.process('my:trigger');
       expect(result.processed).toBe(1);
-      expect(result.achievements[0].achievement.id).toBe('test');
+      expect(result.bounties[0].bounty.id).toBe('test');
     });
 
     it('should index timed achievement startTrigger', async () => {
-      const timed: TimedAchievement = {
-        type: AchievementType.Timed,
+      const timed: TimedBounty = {
+        type: BountyType.Timed,
         id: 'timed',
         name: 'Timed',
         description: 'Test',
@@ -127,7 +127,7 @@ describe('TriggerProcessor', () => {
         timeLimit: 60000,
       };
       achievements.set('timed', timed);
-      processor.indexAchievement(timed);
+      processor.indexBounty(timed);
 
       const startResult = await processor.process('timed:start');
       expect(startResult.processed).toBe(1);
@@ -137,8 +137,8 @@ describe('TriggerProcessor', () => {
     });
 
     it('should index streak achievement resetTrigger', async () => {
-      const streak: StreakAchievement = {
-        type: AchievementType.Streak,
+      const streak: StreakBounty = {
+        type: BountyType.Streak,
         id: 'streak',
         name: 'Streak',
         description: 'Test',
@@ -147,7 +147,7 @@ describe('TriggerProcessor', () => {
         target: 5,
       };
       achievements.set('streak', streak);
-      processor.indexAchievement(streak);
+      processor.indexBounty(streak);
 
       const actionResult = await processor.process('streak:action');
       expect(actionResult.processed).toBe(1);
@@ -159,8 +159,8 @@ describe('TriggerProcessor', () => {
 
   describe('removeFromIndex()', () => {
     it('should remove achievement from all triggers', async () => {
-      processor.indexAchievement({
-        type: AchievementType.Trigger,
+      processor.indexBounty({
+        type: BountyType.Trigger,
         id: 'test',
         name: 'Test',
         description: 'Test',
@@ -182,29 +182,29 @@ describe('TriggerProcessor', () => {
       expect(result.processed).toBe(0);
       expect(result.unlocked).toBe(0);
       expect(result.progressUpdated).toBe(0);
-      expect(result.achievements).toEqual([]);
+      expect(result.bounties).toEqual([]);
     });
 
-    describe('Trigger achievements', () => {
+    describe('Trigger bounties', () => {
       beforeEach(() => {
-        const achievement = {
-          type: AchievementType.Trigger,
+        const bounty = {
+          type: BountyType.Trigger,
           id: 'trigger-test',
           name: 'Trigger Test',
-          description: 'Test trigger achievement',
+          description: 'Test trigger bounty',
           trigger: 'user:login',
         };
-        achievements.set('trigger-test', achievement);
-        processor.indexAchievement(achievement);
+        achievements.set('trigger-test', bounty);
+        processor.indexBounty(bounty);
       });
 
-      it('should immediately unlock trigger achievement', async () => {
+      it('should immediately unlock trigger bounty', async () => {
         const result = await processor.process('user:login');
 
         expect(result.processed).toBe(1);
         expect(result.unlocked).toBe(1);
-        expect(result.achievements[0].unlocked).toBe(true);
-        expect(result.achievements[0].unlockRecord).toBeDefined();
+        expect(result.bounties[0].unlocked).toBe(true);
+        expect(result.bounties[0].unlockRecord).toBeDefined();
       });
 
       it('should skip already unlocked trigger achievement', async () => {
@@ -213,15 +213,15 @@ describe('TriggerProcessor', () => {
 
         expect(result.processed).toBe(1);
         expect(result.unlocked).toBe(0);
-        expect(result.achievements[0].skipped).toBe(true);
-        expect(result.achievements[0].skipReason).toBe('Already unlocked');
+        expect(result.bounties[0].skipped).toBe(true);
+        expect(result.bounties[0].skipReason).toBe('Already unlocked');
       });
     });
 
-    describe('Incremental achievements', () => {
+    describe('Incremental bounties', () => {
       beforeEach(() => {
-        const achievement = {
-          type: AchievementType.Incremental,
+        const bounty = {
+          type: BountyType.Incremental,
           id: 'incremental-test',
           name: 'Collector',
           description: 'Collect 10 items',
@@ -229,22 +229,22 @@ describe('TriggerProcessor', () => {
           target: 10,
           increment: 1,
         };
-        achievements.set('incremental-test', achievement);
-        processor.indexAchievement(achievement);
+        achievements.set('incremental-test', bounty);
+        processor.indexBounty(bounty);
       });
 
       it('should increment progress', async () => {
         const result = await processor.process('item:collected');
 
         expect(result.progressUpdated).toBe(1);
-        expect(result.achievements[0].previousProgress).toBe(0);
-        expect(result.achievements[0].currentProgress).toBe(1);
+        expect(result.bounties[0].previousProgress).toBe(0);
+        expect(result.bounties[0].currentProgress).toBe(1);
       });
 
       it('should use payload value for increment', async () => {
         const result = await processor.process('item:collected', { value: 5 });
 
-        expect(result.achievements[0].currentProgress).toBe(5);
+        expect(result.bounties[0].currentProgress).toBe(5);
       });
 
       it('should unlock when target reached', async () => {
@@ -256,8 +256,8 @@ describe('TriggerProcessor', () => {
         const result = await processor.process('item:collected');
 
         expect(result.unlocked).toBe(1);
-        expect(result.achievements[0].unlocked).toBe(true);
-        expect(result.achievements[0].currentProgress).toBe(10);
+        expect(result.bounties[0].unlocked).toBe(true);
+        expect(result.bounties[0].currentProgress).toBe(10);
       });
 
       it('should skip when already unlocked', async () => {
@@ -266,16 +266,16 @@ describe('TriggerProcessor', () => {
 
         const result = await processor.process('item:collected');
 
-        expect(result.achievements[0].skipped).toBe(true);
+        expect(result.bounties[0].skipped).toBe(true);
       });
     });
 
     describe('Timed achievements', () => {
-      let timedAchievement: TimedAchievement;
+      let timedBounty: TimedBounty;
 
       beforeEach(() => {
-        timedAchievement = {
-          type: AchievementType.Timed,
+        timedBounty = {
+          type: BountyType.Timed,
           id: 'timed-test',
           name: 'Speed Runner',
           description: 'Complete 5 actions in 60 seconds',
@@ -284,8 +284,8 @@ describe('TriggerProcessor', () => {
           target: 5,
           timeLimit: 60000,
         };
-        achievements.set('timed-test', timedAchievement);
-        processor.indexAchievement(timedAchievement);
+        achievements.set('timed-test', timedBounty);
+        processor.indexBounty(timedBounty);
       });
 
       it('should reset progress on start trigger', async () => {
@@ -299,14 +299,14 @@ describe('TriggerProcessor', () => {
         const result = await processor.process('timed:start');
 
         expect(result.progressUpdated).toBe(1);
-        expect(result.achievements[0].currentProgress).toBe(0);
+        expect(result.bounties[0].currentProgress).toBe(0);
       });
 
       it('should increment progress on action trigger', async () => {
         await processor.process('timed:start');
         const result = await processor.process('timed:action');
 
-        expect(result.achievements[0].currentProgress).toBe(1);
+        expect(result.bounties[0].currentProgress).toBe(1);
       });
 
       it('should reset progress when timer expires', async () => {
@@ -319,8 +319,8 @@ describe('TriggerProcessor', () => {
 
         const result = await processor.process('timed:action');
 
-        expect(result.achievements[0].skipped).toBe(true);
-        expect(result.achievements[0].skipReason).toBe('Timer expired');
+        expect(result.bounties[0].skipped).toBe(true);
+        expect(result.bounties[0].skipReason).toBe('Timer expired');
       });
 
       it('should unlock when target reached within time', async () => {
@@ -331,16 +331,139 @@ describe('TriggerProcessor', () => {
         const result = await processor.process('timed:action');
 
         expect(result.unlocked).toBe(1);
-        expect(result.achievements[0].unlocked).toBe(true);
+        expect(result.bounties[0].unlocked).toBe(true);
+      });
+
+      it('should skip when deadline has passed', async () => {
+        // Create bounty with a past deadline
+        const deadlineBounty: TimedBounty = {
+          type: BountyType.Timed,
+          id: 'deadline-test',
+          name: 'Event Bounty',
+          description: 'Complete before deadline',
+          trigger: 'deadline:action',
+          target: 5,
+          deadline: Date.now() - 1000, // 1 second in the past
+        };
+        achievements.set('deadline-test', deadlineBounty);
+        processor.indexBounty(deadlineBounty);
+
+        const result = await processor.process('deadline:action');
+
+        expect(result.bounties[0].skipped).toBe(true);
+        expect(result.bounties[0].skipReason).toBe('Deadline passed');
+      });
+
+      it('should unlock when target reached before deadline', async () => {
+        // Create bounty with a future deadline
+        const deadlineBounty: TimedBounty = {
+          type: BountyType.Timed,
+          id: 'deadline-test-2',
+          name: 'Event Bounty',
+          description: 'Complete before deadline',
+          trigger: 'deadline:action2',
+          target: 3,
+          deadline: Date.now() + 60000, // 1 minute in the future
+        };
+        achievements.set('deadline-test-2', deadlineBounty);
+        processor.indexBounty(deadlineBounty);
+
+        await processor.process('deadline:action2');
+        await processor.process('deadline:action2');
+        const result = await processor.process('deadline:action2');
+
+        expect(result.unlocked).toBe(1);
+        expect(result.bounties[0].unlocked).toBe(true);
+      });
+
+      it('should reset progress when deadline passes with existing progress', async () => {
+        // Create bounty with a past deadline
+        const deadlineBounty: TimedBounty = {
+          type: BountyType.Timed,
+          id: 'deadline-reset-test',
+          name: 'Expired Event',
+          description: 'Already expired',
+          trigger: 'deadline:reset',
+          target: 10,
+          deadline: Date.now() - 1000,
+        };
+        achievements.set('deadline-reset-test', deadlineBounty);
+        processor.indexBounty(deadlineBounty);
+
+        // Set some existing progress
+        progress.set('deadline-reset-test', {
+          current: 5,
+          startedAt: Date.now() - 10000,
+          lastUpdatedAt: Date.now() - 5000,
+        });
+
+        const result = await processor.process('deadline:reset');
+
+        expect(result.bounties[0].skipped).toBe(true);
+        expect(result.bounties[0].skipReason).toBe('Deadline passed');
+        expect(result.bounties[0].previousProgress).toBe(5);
+        expect(result.bounties[0].currentProgress).toBe(0);
+      });
+
+      it('should work with both timeLimit and deadline', async () => {
+        // Create achievement with both constraints
+        const combinedBounty: TimedBounty = {
+          type: BountyType.Timed,
+          id: 'combined-test',
+          name: 'Combined Constraints',
+          description: 'Complete within time and before deadline',
+          trigger: 'combined:action',
+          startTrigger: 'combined:start',
+          target: 3,
+          timeLimit: 60000, // 1 minute duration
+          deadline: Date.now() + 300000, // 5 minutes from now
+        };
+        achievements.set('combined-test', combinedBounty);
+        processor.indexBounty(combinedBounty);
+
+        await processor.process('combined:start');
+        await processor.process('combined:action');
+        await processor.process('combined:action');
+        const result = await processor.process('combined:action');
+
+        expect(result.unlocked).toBe(1);
+        expect(result.bounties[0].unlocked).toBe(true);
+      });
+
+      it('should fail when timeLimit expires even if deadline is still valid', async () => {
+        const combinedBounty: TimedBounty = {
+          type: BountyType.Timed,
+          id: 'combined-expire-test',
+          name: 'Combined Constraints Expired',
+          description: 'Timer expired but deadline valid',
+          trigger: 'combined:expire',
+          target: 5,
+          timeLimit: 60000,
+          deadline: Date.now() + 300000,
+        };
+        achievements.set('combined-expire-test', combinedBounty);
+        processor.indexBounty(combinedBounty);
+
+        // Set expired timer progress
+        progress.set('combined-expire-test', {
+          current: 3,
+          startedAt: Date.now() - 70000, // Started 70 seconds ago (expired)
+          lastUpdatedAt: Date.now() - 70000,
+        });
+
+        const result = await processor.process('combined:expire');
+
+        expect(result.bounties[0].skipped).toBe(true);
+        expect(result.bounties[0].skipReason).toBe('Timer expired');
       });
     });
 
     describe('Streak achievements', () => {
-      let streakAchievement: StreakAchievement;
+      let streakBounty: StreakBounty;
 
       beforeEach(() => {
-        streakAchievement = {
-          type: AchievementType.Streak,
+        streakBounty = {
+          type: BountyType.Streak,
           id: 'streak-test',
           name: 'Daily Login',
           description: 'Log in 7 days in a row',
@@ -349,15 +472,15 @@ describe('TriggerProcessor', () => {
           target: 7,
           maxInterval: 86400000, // 24 hours
         };
-        achievements.set('streak-test', streakAchievement);
-        processor.indexAchievement(streakAchievement);
+        achievements.set('streak-test', streakBounty);
+        processor.indexBounty(streakBounty);
       });
 
       it('should increment streak on action', async () => {
         const result = await processor.process('daily:login');
 
         expect(result.progressUpdated).toBe(1);
-        expect(result.achievements[0].currentProgress).toBe(1);
+        expect(result.bounties[0].currentProgress).toBe(1);
       });
 
       it('should reset streak on reset trigger', async () => {
@@ -366,7 +489,7 @@ describe('TriggerProcessor', () => {
 
         const result = await processor.process('daily:missed');
 
-        expect(result.achievements[0].currentProgress).toBe(0);
+        expect(result.bounties[0].currentProgress).toBe(0);
       });
 
       it('should reset streak when maxInterval exceeded', async () => {
@@ -380,7 +503,7 @@ describe('TriggerProcessor', () => {
         const result = await processor.process('daily:login');
 
         // Should have reset and started fresh at 1
-        expect(result.achievements[0].currentProgress).toBe(1);
+        expect(result.bounties[0].currentProgress).toBe(1);
       });
 
       it('should unlock when streak target reached', async () => {
@@ -390,16 +513,16 @@ describe('TriggerProcessor', () => {
         const result = await processor.process('daily:login');
 
         expect(result.unlocked).toBe(1);
-        expect(result.achievements[0].currentProgress).toBe(7);
+        expect(result.bounties[0].currentProgress).toBe(7);
       });
     });
 
     describe('Tiered achievements', () => {
-      let tieredAchievement: TieredAchievement;
+      let tieredBounty: TieredBounty;
 
       beforeEach(() => {
-        tieredAchievement = {
-          type: AchievementType.Tiered,
+        tieredBounty = {
+          type: BountyType.Tiered,
           id: 'tiered-test',
           name: 'Master Collector',
           description: 'Collect items at different levels',
@@ -410,14 +533,14 @@ describe('TriggerProcessor', () => {
             { id: 'gold', name: 'Gold', target: 100 },
           ],
         };
-        achievements.set('tiered-test', tieredAchievement);
-        processor.indexAchievement(tieredAchievement);
+        achievements.set('tiered-test', tieredBounty);
+        processor.indexBounty(tieredBounty);
       });
 
       it('should increment progress', async () => {
         const result = await processor.process('item:collected', { value: 5 });
 
-        expect(result.achievements[0].currentProgress).toBe(5);
+        expect(result.bounties[0].currentProgress).toBe(5);
       });
 
       it('should report tiers unlocked when threshold crossed', async () => {
@@ -429,22 +552,22 @@ describe('TriggerProcessor', () => {
 
         const result = await processor.process('item:collected', { value: 5 });
 
-        expect(result.achievements[0].tiersUnlocked).toContain('bronze');
-        expect(result.achievements[0].currentProgress).toBe(13);
+        expect(result.bounties[0].tiersUnlocked).toContain('bronze');
+        expect(result.bounties[0].currentProgress).toBe(13);
       });
 
       it('should report multiple tiers unlocked at once', async () => {
         const result = await processor.process('item:collected', { value: 55 });
 
-        expect(result.achievements[0].tiersUnlocked).toContain('bronze');
-        expect(result.achievements[0].tiersUnlocked).toContain('silver');
+        expect(result.bounties[0].tiersUnlocked).toContain('bronze');
+        expect(result.bounties[0].tiersUnlocked).toContain('silver');
       });
 
       it('should unlock main achievement at highest tier', async () => {
         const result = await processor.process('item:collected', { value: 100 });
 
         expect(result.unlocked).toBe(1);
-        expect(result.achievements[0].unlocked).toBe(true);
+        expect(result.bounties[0].unlocked).toBe(true);
       });
 
       it('should continue tracking progress after unlock', async () => {
@@ -452,41 +575,41 @@ describe('TriggerProcessor', () => {
         const result = await processor.process('item:collected', { value: 10 });
 
         // Tiered achievements can continue progressing
-        expect(result.achievements[0].currentProgress).toBe(110);
-        expect(result.achievements[0].skipped).toBe(false);
+        expect(result.bounties[0].currentProgress).toBe(110);
+        expect(result.bounties[0].skipped).toBe(false);
       });
     });
 
-    describe('Unknown achievement type', () => {
-      it('should skip unknown achievement types', async () => {
-        const unknownAchievement = {
-          type: 'unknown' as AchievementType,
+    describe('Unknown bounty type', () => {
+      it('should skip unknown bounty types', async () => {
+        const unknownBounty = {
+          type: 'unknown' as BountyType,
           id: 'unknown-test',
           name: 'Unknown',
           description: 'Test',
           trigger: 'unknown:trigger',
         };
-        achievements.set('unknown-test', unknownAchievement);
-        processor.indexAchievement(unknownAchievement);
+        achievements.set('unknown-test', unknownBounty);
+        processor.indexBounty(unknownBounty);
 
         const result = await processor.process('unknown:trigger');
 
-        expect(result.achievements[0].skipped).toBe(true);
-        expect(result.achievements[0].skipReason).toBe('Unknown achievement type');
+        expect(result.bounties[0].skipped).toBe(true);
+        expect(result.bounties[0].skipReason).toBe('Unknown bounty type');
       });
     });
 
     describe('Multiple achievements', () => {
       it('should process multiple achievements for same trigger', async () => {
         const a1 = {
-          type: AchievementType.Trigger,
+          type: BountyType.Trigger,
           id: 'a1',
           name: 'A1',
           description: 'Test',
           trigger: 'shared:trigger',
         };
         const a2 = {
-          type: AchievementType.Incremental,
+          type: BountyType.Incremental,
           id: 'a2',
           name: 'A2',
           description: 'Test',
@@ -496,8 +619,8 @@ describe('TriggerProcessor', () => {
 
         achievements.set('a1', a1);
         achievements.set('a2', a2);
-        processor.indexAchievement(a1);
-        processor.indexAchievement(a2);
+        processor.indexBounty(a1);
+        processor.indexBounty(a2);
 
         const result = await processor.process('shared:trigger');
 

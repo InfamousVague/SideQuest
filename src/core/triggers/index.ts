@@ -8,6 +8,6 @@ export { TriggerProcessor } from './TriggerProcessor.js';
 export {
   type TriggerPayload,
   type TriggerResult,
-  type AchievementProcessResult,
+  type BountyProcessResult,
   type TriggerProcessorConfig,
 } from './types.js';

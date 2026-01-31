@@ -36,3 +36,41 @@ export interface StorageAdapter {
    */
   remove(key: string): Promise<void>;
 }
+
+// ============================================================
+// Reset/Repeat Scheduling Types
+// ============================================================
+
+/**
+ * Schedule type for bounty resets.
+ */
+export enum ResetSchedule {
+  /** Resets daily at midnight */
+  Daily = 'daily',
+
+  /** Resets weekly on Sunday at midnight */
+  Weekly = 'weekly',
+
+  /** Resets monthly on the 1st at midnight */
+  Monthly = 'monthly',
+
+  /** Resets on a custom interval */
+  Custom = 'custom',
+}
+
+/**
+ * Configuration for bounty reset behavior.
+ */
+export interface ResetConfig {
+  /** The reset schedule type */
+  schedule: ResetSchedule;
+
+  /** Custom interval in milliseconds (only used when schedule is Custom) */
+  customInterval?: number;
+
+  /** Timezone for calculating reset times (e.g., 'America/New_York'). Defaults to UTC. */
+  timezone?: string;
+
+  /** Maximum number of times this bounty can be completed. Undefined means unlimited. */
+  maxCompletions?: number;
+}

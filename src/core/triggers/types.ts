@@ -2,14 +2,14 @@
  * Trigger processing type definitions.
  */
 
-import type { Achievement } from '../achievements/index.js';
+import type { Bounty } from '../bounties/index.js';
 import type { UnlockRecord, ProgressRecord } from '../state/index.js';
 
 /**
  * Payload passed when emitting a trigger.
  */
 export interface TriggerPayload {
-  /** Custom value/amount for incremental progress (default: uses achievement.increment or 1) */
+  /** Custom value/amount for incremental progress (default: uses bounty.increment or 1) */
   value?: number;
 
   /** Additional metadata */
@@ -17,13 +17,13 @@ export interface TriggerPayload {
 }
 
 /**
- * Result of processing a single achievement.
+ * Result of processing a single bounty.
  */
-export interface AchievementProcessResult {
-  /** The achievement that was processed */
-  achievement: Achievement;
+export interface BountyProcessResult {
+  /** The bounty that was processed */
+  bounty: Bounty;
 
-  /** Whether the achievement was newly unlocked */
+  /** Whether the bounty was newly unlocked */
   unlocked: boolean;
 
   /** Whether progress was updated */
@@ -41,10 +41,10 @@ export interface AchievementProcessResult {
   /** Progress record if updated */
   progressRecord?: ProgressRecord;
 
-  /** For tiered achievements: which tiers were newly unlocked */
+  /** For tiered bounties: which tiers were newly unlocked */
   tiersUnlocked?: string[];
 
-  /** Whether the achievement was skipped (already unlocked, etc.) */
+  /** Whether the bounty was skipped (already unlocked, etc.) */
   skipped: boolean;
 
   /** Reason for skipping, if applicable */
@@ -58,33 +58,33 @@ export interface TriggerResult {
   /** The trigger that was processed */
   trigger: string;
 
-  /** Number of achievements processed */
+  /** Number of bounties processed */
   processed: number;
 
-  /** Number of achievements unlocked */
+  /** Number of bounties unlocked */
   unlocked: number;
 
-  /** Number of achievements with progress updates */
+  /** Number of bounties with progress updates */
   progressUpdated: number;
 
-  /** Detailed results for each achievement */
-  achievements: AchievementProcessResult[];
+  /** Detailed results for each bounty */
+  bounties: BountyProcessResult[];
 }
 
 /**
  * Configuration for the trigger processor.
  */
 export interface TriggerProcessorConfig {
-  /** Function to get achievement by ID */
-  getAchievement: (id: string) => Achievement | undefined;
+  /** Function to get bounty by ID */
+  getBounty: (id: string) => Bounty | undefined;
 
-  /** Function to get all achievements */
-  getAllAchievements: () => Achievement[];
+  /** Function to get all bounties */
+  getAllBounties: () => Bounty[];
 
-  /** Function to check if achievement is unlocked */
+  /** Function to check if bounty is unlocked */
   isUnlocked: (id: string) => boolean;
 
-  /** Function to unlock an achievement */
+  /** Function to unlock a bounty */
   unlock: (id: string) => Promise<{ unlocked: boolean; record: UnlockRecord }>;
 
   /** Function to get progress */
@@ -102,9 +102,9 @@ export interface TriggerProcessorConfig {
   /** Function to reset progress */
   resetProgress: (id: string) => Promise<boolean>;
 
-  /** Function to get max target for progress achievements */
-  getMaxTarget: (achievement: Achievement) => number;
+  /** Function to get max target for progress bounties */
+  getMaxTarget: (bounty: Bounty) => number;
 
-  /** Function to check if achievement has progress */
-  hasProgress: (achievement: Achievement) => boolean;
+  /** Function to check if bounty has progress */
+  hasProgress: (bounty: Bounty) => boolean;
 }

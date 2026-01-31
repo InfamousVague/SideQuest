@@ -1,34 +1,34 @@
 import { describe, it, expect } from 'vitest';
 import {
-  AchievementType,
-  type Achievement,
-  type TriggerAchievement,
-  type IncrementalAchievement,
-  type TimedAchievement,
-  type StreakAchievement,
-  type TieredAchievement,
-  isAchievementType,
-  isTriggerAchievement,
-  isIncrementalAchievement,
-  isTimedAchievement,
-  isStreakAchievement,
-  isTieredAchievement,
-  isSecretAchievement,
+  BountyType,
+  type Bounty,
+  type TriggerBounty,
+  type IncrementalBounty,
+  type TimedBounty,
+  type StreakBounty,
+  type TieredBounty,
+  isBountyType,
+  isTriggerBounty,
+  isIncrementalBounty,
+  isTimedBounty,
+  isStreakBounty,
+  isTieredBounty,
+  isSecretBounty,
   hasProgress,
   getMaxTarget,
 } from '../../src/index.js';
 
 // Test fixtures
-const triggerAchievement: TriggerAchievement = {
-  type: AchievementType.Trigger,
+const triggerBounty: TriggerBounty = {
+  type: BountyType.Trigger,
   id: 'first-login',
   name: 'Welcome!',
   description: 'Log in for the first time',
   trigger: 'user:login',
 };
 
-const incrementalAchievement: IncrementalAchievement = {
-  type: AchievementType.Incremental,
+const incrementalBounty: IncrementalBounty = {
+  type: BountyType.Incremental,
   id: 'collector',
   name: 'Collector',
   description: 'Collect 100 items',
@@ -36,8 +36,8 @@ const incrementalAchievement: IncrementalAchievement = {
   target: 100,
 };
 
-const timedAchievement: TimedAchievement = {
-  type: AchievementType.Timed,
+const timedBounty: TimedBounty = {
+  type: BountyType.Timed,
   id: 'speed-runner',
   name: 'Speed Runner',
   description: 'Complete 10 levels in 5 minutes',
@@ -46,8 +46,8 @@ const timedAchievement: TimedAchievement = {
   timeLimit: 300000,
 };
 
-const streakAchievement: StreakAchievement = {
-  type: AchievementType.Streak,
+const streakBounty: StreakBounty = {
+  type: BountyType.Streak,
   id: 'daily-warrior',
   name: 'Daily Warrior',
   description: 'Log in 7 days in a row',
@@ -56,8 +56,8 @@ const streakAchievement: StreakAchievement = {
   maxInterval: 172800000, // 48 hours
 };
 
-const tieredAchievement: TieredAchievement = {
-  type: AchievementType.Tiered,
+const tieredBounty: TieredBounty = {
+  type: BountyType.Tiered,
   id: 'master-collector',
   name: 'Master Collector',
   description: 'Collect items to rank up',
@@ -69,8 +69,8 @@ const tieredAchievement: TieredAchievement = {
   ],
 };
 
-const secretAchievement: TriggerAchievement = {
-  type: AchievementType.Trigger,
+const secretBounty: TriggerBounty = {
+  type: BountyType.Trigger,
   id: 'hidden-gem',
   name: 'Hidden Gem',
   description: 'Find the secret',
@@ -80,164 +80,164 @@ const secretAchievement: TriggerAchievement = {
   secretDescription: 'A mystery...',
 };
 
-const allAchievements: Achievement[] = [
-  triggerAchievement,
-  incrementalAchievement,
-  timedAchievement,
-  streakAchievement,
-  tieredAchievement,
+const allAchievements: Bounty[] = [
+  triggerBounty,
+  incrementalBounty,
+  timedBounty,
+  streakBounty,
+  tieredBounty,
 ];
 
 describe('Achievement Type Guards', () => {
-  describe('isAchievementType()', () => {
+  describe('isBountyType()', () => {
     it('should correctly identify trigger achievements', () => {
       expect(
-        isAchievementType(triggerAchievement, AchievementType.Trigger)
+        isBountyType(triggerBounty, BountyType.Trigger)
       ).toBe(true);
       expect(
-        isAchievementType(incrementalAchievement, AchievementType.Trigger)
+        isBountyType(incrementalBounty, BountyType.Trigger)
       ).toBe(false);
     });
 
     it('should correctly identify incremental achievements', () => {
       expect(
-        isAchievementType(incrementalAchievement, AchievementType.Incremental)
+        isBountyType(incrementalBounty, BountyType.Incremental)
       ).toBe(true);
       expect(
-        isAchievementType(triggerAchievement, AchievementType.Incremental)
+        isBountyType(triggerBounty, BountyType.Incremental)
       ).toBe(false);
     });
 
     it('should correctly identify all types', () => {
-      expect(isAchievementType(timedAchievement, AchievementType.Timed)).toBe(
+      expect(isBountyType(timedBounty, BountyType.Timed)).toBe(
         true
       );
       expect(
-        isAchievementType(streakAchievement, AchievementType.Streak)
+        isBountyType(streakBounty, BountyType.Streak)
       ).toBe(true);
       expect(
-        isAchievementType(tieredAchievement, AchievementType.Tiered)
+        isBountyType(tieredBounty, BountyType.Tiered)
       ).toBe(true);
     });
   });
 
-  describe('isTriggerAchievement()', () => {
+  describe('isTriggerBounty()', () => {
     it('should return true for trigger achievements', () => {
-      expect(isTriggerAchievement(triggerAchievement)).toBe(true);
+      expect(isTriggerBounty(triggerBounty)).toBe(true);
     });
 
     it('should return false for other types', () => {
-      expect(isTriggerAchievement(incrementalAchievement)).toBe(false);
-      expect(isTriggerAchievement(timedAchievement)).toBe(false);
-      expect(isTriggerAchievement(streakAchievement)).toBe(false);
-      expect(isTriggerAchievement(tieredAchievement)).toBe(false);
+      expect(isTriggerBounty(incrementalBounty)).toBe(false);
+      expect(isTriggerBounty(timedBounty)).toBe(false);
+      expect(isTriggerBounty(streakBounty)).toBe(false);
+      expect(isTriggerBounty(tieredBounty)).toBe(false);
     });
   });
 
-  describe('isIncrementalAchievement()', () => {
+  describe('isIncrementalBounty()', () => {
     it('should return true for incremental achievements', () => {
-      expect(isIncrementalAchievement(incrementalAchievement)).toBe(true);
+      expect(isIncrementalBounty(incrementalBounty)).toBe(true);
     });
 
     it('should return false for other types', () => {
-      expect(isIncrementalAchievement(triggerAchievement)).toBe(false);
-      expect(isIncrementalAchievement(timedAchievement)).toBe(false);
-      expect(isIncrementalAchievement(streakAchievement)).toBe(false);
-      expect(isIncrementalAchievement(tieredAchievement)).toBe(false);
+      expect(isIncrementalBounty(triggerBounty)).toBe(false);
+      expect(isIncrementalBounty(timedBounty)).toBe(false);
+      expect(isIncrementalBounty(streakBounty)).toBe(false);
+      expect(isIncrementalBounty(tieredBounty)).toBe(false);
     });
   });
 
-  describe('isTimedAchievement()', () => {
+  describe('isTimedBounty()', () => {
     it('should return true for timed achievements', () => {
-      expect(isTimedAchievement(timedAchievement)).toBe(true);
+      expect(isTimedBounty(timedBounty)).toBe(true);
     });
 
     it('should return false for other types', () => {
-      expect(isTimedAchievement(triggerAchievement)).toBe(false);
-      expect(isTimedAchievement(incrementalAchievement)).toBe(false);
-      expect(isTimedAchievement(streakAchievement)).toBe(false);
-      expect(isTimedAchievement(tieredAchievement)).toBe(false);
+      expect(isTimedBounty(triggerBounty)).toBe(false);
+      expect(isTimedBounty(incrementalBounty)).toBe(false);
+      expect(isTimedBounty(streakBounty)).toBe(false);
+      expect(isTimedBounty(tieredBounty)).toBe(false);
     });
   });
 
-  describe('isStreakAchievement()', () => {
+  describe('isStreakBounty()', () => {
     it('should return true for streak achievements', () => {
-      expect(isStreakAchievement(streakAchievement)).toBe(true);
+      expect(isStreakBounty(streakBounty)).toBe(true);
     });
 
     it('should return false for other types', () => {
-      expect(isStreakAchievement(triggerAchievement)).toBe(false);
-      expect(isStreakAchievement(incrementalAchievement)).toBe(false);
-      expect(isStreakAchievement(timedAchievement)).toBe(false);
-      expect(isStreakAchievement(tieredAchievement)).toBe(false);
+      expect(isStreakBounty(triggerBounty)).toBe(false);
+      expect(isStreakBounty(incrementalBounty)).toBe(false);
+      expect(isStreakBounty(timedBounty)).toBe(false);
+      expect(isStreakBounty(tieredBounty)).toBe(false);
     });
   });
 
-  describe('isTieredAchievement()', () => {
+  describe('isTieredBounty()', () => {
     it('should return true for tiered achievements', () => {
-      expect(isTieredAchievement(tieredAchievement)).toBe(true);
+      expect(isTieredBounty(tieredBounty)).toBe(true);
     });
 
     it('should return false for other types', () => {
-      expect(isTieredAchievement(triggerAchievement)).toBe(false);
-      expect(isTieredAchievement(incrementalAchievement)).toBe(false);
-      expect(isTieredAchievement(timedAchievement)).toBe(false);
-      expect(isTieredAchievement(streakAchievement)).toBe(false);
+      expect(isTieredBounty(triggerBounty)).toBe(false);
+      expect(isTieredBounty(incrementalBounty)).toBe(false);
+      expect(isTieredBounty(timedBounty)).toBe(false);
+      expect(isTieredBounty(streakBounty)).toBe(false);
     });
   });
 
-  describe('isSecretAchievement()', () => {
+  describe('isSecretBounty()', () => {
     it('should return true for secret achievements', () => {
-      expect(isSecretAchievement(secretAchievement)).toBe(true);
+      expect(isSecretBounty(secretBounty)).toBe(true);
     });
 
     it('should return false for non-secret achievements', () => {
-      expect(isSecretAchievement(triggerAchievement)).toBe(false);
-      expect(isSecretAchievement(incrementalAchievement)).toBe(false);
+      expect(isSecretBounty(triggerBounty)).toBe(false);
+      expect(isSecretBounty(incrementalBounty)).toBe(false);
     });
 
     it('should return false when secret is explicitly false', () => {
-      const notSecret: TriggerAchievement = {
-        ...triggerAchievement,
+      const notSecret: TriggerBounty = {
+        ...triggerBounty,
         secret: false,
       };
-      expect(isSecretAchievement(notSecret)).toBe(false);
+      expect(isSecretBounty(notSecret)).toBe(false);
     });
   });
 
   describe('hasProgress()', () => {
     it('should return false for trigger achievements', () => {
-      expect(hasProgress(triggerAchievement)).toBe(false);
+      expect(hasProgress(triggerBounty)).toBe(false);
     });
 
     it('should return true for all progress-based achievements', () => {
-      expect(hasProgress(incrementalAchievement)).toBe(true);
-      expect(hasProgress(timedAchievement)).toBe(true);
-      expect(hasProgress(streakAchievement)).toBe(true);
-      expect(hasProgress(tieredAchievement)).toBe(true);
+      expect(hasProgress(incrementalBounty)).toBe(true);
+      expect(hasProgress(timedBounty)).toBe(true);
+      expect(hasProgress(streakBounty)).toBe(true);
+      expect(hasProgress(tieredBounty)).toBe(true);
     });
   });
 
   describe('getMaxTarget()', () => {
     it('should return target for incremental achievements', () => {
-      expect(getMaxTarget(incrementalAchievement)).toBe(100);
+      expect(getMaxTarget(incrementalBounty)).toBe(100);
     });
 
     it('should return target for timed achievements', () => {
-      expect(getMaxTarget(timedAchievement)).toBe(10);
+      expect(getMaxTarget(timedBounty)).toBe(10);
     });
 
     it('should return target for streak achievements', () => {
-      expect(getMaxTarget(streakAchievement)).toBe(7);
+      expect(getMaxTarget(streakBounty)).toBe(7);
     });
 
     it('should return highest tier target for tiered achievements', () => {
-      expect(getMaxTarget(tieredAchievement)).toBe(100);
+      expect(getMaxTarget(tieredBounty)).toBe(100);
     });
 
     it('should handle single-tier tiered achievements', () => {
-      const singleTier: TieredAchievement = {
-        ...tieredAchievement,
+      const singleTier: TieredBounty = {
+        ...tieredBounty,
         tiers: [{ id: 'only', name: 'Only Tier', target: 25 }],
       };
       expect(getMaxTarget(singleTier)).toBe(25);

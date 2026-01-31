@@ -2,8 +2,8 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import {
   SideQuest,
   createMemoryAdapter,
-  AchievementType,
-  type Achievement,
+  BountyType,
+  type Bounty,
   type TriggerResult,
 } from '../../src/index.js';
 
@@ -24,13 +24,13 @@ describe('SideQuest Trigger Processing', () => {
       expect(result.trigger).toBe('unknown:trigger');
       expect(result.processed).toBe(0);
       expect(result.unlocked).toBe(0);
-      expect(result.achievements).toEqual([]);
+      expect(result.bounties).toEqual([]);
     });
 
     describe('Trigger achievements', () => {
       beforeEach(() => {
         quest.register({
-          type: AchievementType.Trigger,
+          type: BountyType.Trigger,
           id: 'first-login',
           name: 'Welcome!',
           description: 'Log in for the first time',
@@ -54,7 +54,7 @@ describe('SideQuest Trigger Processing', () => {
         expect(unlockHandler).toHaveBeenCalledOnce();
         expect(unlockHandler).toHaveBeenCalledWith(
           expect.objectContaining({
-            achievement: expect.objectContaining({ id: 'first-login' }),
+            bounty: expect.objectContaining({ id: 'first-login' }),
             record: expect.objectContaining({ unlockedAt: expect.any(Number) }),
           })
         );
@@ -75,7 +75,7 @@ describe('SideQuest Trigger Processing', () => {
     describe('Incremental achievements', () => {
       beforeEach(() => {
         quest.register({
-          type: AchievementType.Incremental,
+          type: BountyType.Incremental,
           id: 'collector',
           name: 'Collector',
           description: 'Collect 10 items',
@@ -106,7 +106,7 @@ describe('SideQuest Trigger Processing', () => {
         expect(progressHandler).toHaveBeenCalledOnce();
         expect(progressHandler).toHaveBeenCalledWith(
           expect.objectContaining({
-            achievement: expect.objectContaining({ id: 'collector' }),
+            bounty: expect.objectContaining({ id: 'collector' }),
             record: expect.objectContaining({ current: 3 }),
             previous: 0,
           })
@@ -139,7 +139,7 @@ describe('SideQuest Trigger Processing', () => {
     describe('Timed achievements', () => {
       beforeEach(() => {
         quest.register({
-          type: AchievementType.Timed,
+          type: BountyType.Timed,
           id: 'speed-runner',
           name: 'Speed Runner',
           description: 'Complete 5 actions in 60 seconds',
@@ -179,7 +179,7 @@ describe('SideQuest Trigger Processing', () => {
     describe('Streak achievements', () => {
       beforeEach(() => {
         quest.register({
-          type: AchievementType.Streak,
+          type: BountyType.Streak,
           id: 'daily-login',
           name: 'Dedicated Player',
           description: 'Log in 7 days in a row',
@@ -217,7 +217,7 @@ describe('SideQuest Trigger Processing', () => {
     describe('Tiered achievements', () => {
       beforeEach(() => {
         quest.register({
-          type: AchievementType.Tiered,
+          type: BountyType.Tiered,
           id: 'master-collector',
           name: 'Master Collector',
           description: 'Collect items at different levels',
@@ -239,8 +239,8 @@ describe('SideQuest Trigger Processing', () => {
       it('should report unlocked tiers', async () => {
         const result = await quest.emit('item:collected', { value: 55 });
 
-        expect(result.achievements[0].tiersUnlocked).toContain('bronze');
-        expect(result.achievements[0].tiersUnlocked).toContain('silver');
+        expect(result.bounties[0].tiersUnlocked).toContain('bronze');
+        expect(result.bounties[0].tiersUnlocked).toContain('silver');
       });
 
       it('should unlock at highest tier', async () => {
@@ -260,14 +260,14 @@ describe('SideQuest Trigger Processing', () => {
     describe('Multiple achievements with same trigger', () => {
       beforeEach(() => {
         quest.register({
-          type: AchievementType.Trigger,
+          type: BountyType.Trigger,
           id: 'first-item',
           name: 'First Item',
           description: 'Collect your first item',
           trigger: 'item:collected',
         });
         quest.register({
-          type: AchievementType.Incremental,
+          type: BountyType.Incremental,
           id: 'collector',
           name: 'Collector',
           description: 'Collect 10 items',
@@ -275,7 +275,7 @@ describe('SideQuest Trigger Processing', () => {
           target: 10,
         });
         quest.register({
-          type: AchievementType.Tiered,
+          type: BountyType.Tiered,
           id: 'master',
           name: 'Master',
           description: 'Master collector',
@@ -315,7 +315,7 @@ describe('SideQuest Trigger Processing', () => {
 
         // Register achievement
         quest.register({
-          type: AchievementType.Trigger,
+          type: BountyType.Trigger,
           id: 'late-registration',
           name: 'Late',
           description: 'Registered late',
@@ -332,7 +332,7 @@ describe('SideQuest Trigger Processing', () => {
     describe('Persistence', () => {
       it('should persist unlock state', async () => {
         quest.register({
-          type: AchievementType.Trigger,
+          type: BountyType.Trigger,
           id: 'persist-test',
           name: 'Persist',
           description: 'Test persistence',
@@ -346,7 +346,7 @@ describe('SideQuest Trigger Processing', () => {
         const quest1 = new SideQuest({ storage: adapter });
         await quest1.ready;
         quest1.register({
-          type: AchievementType.Trigger,
+          type: BountyType.Trigger,
           id: 'persist-test',
           name: 'Persist',
           description: 'Test persistence',
@@ -365,7 +365,7 @@ describe('SideQuest Trigger Processing', () => {
         const quest1 = new SideQuest({ storage: adapter });
         await quest1.ready;
         quest1.register({
-          type: AchievementType.Incremental,
+          type: BountyType.Incremental,
           id: 'progress-test',
           name: 'Progress',
           description: 'Test progress persistence',
@@ -384,15 +384,15 @@ describe('SideQuest Trigger Processing', () => {
 
     describe('Edge cases', () => {
       it('should handle achievement without trigger property gracefully', () => {
-        // Achievement registered but config has no trigger field
-        const achievement: Achievement = {
-          type: AchievementType.Trigger,
+        // Bounty registered but config has no trigger field
+        const bounty: Bounty = {
+          type: BountyType.Trigger,
           id: 'no-trigger',
           name: 'No Trigger',
           description: 'Has no trigger field',
-        } as Achievement;
+        } as Bounty;
 
-        quest.register(achievement);
+        quest.register(bounty);
 
         // Should not throw, just not match any triggers
         return expect(quest.emit('any:trigger')).resolves.toBeDefined();
@@ -405,7 +405,7 @@ describe('SideQuest Trigger Processing', () => {
 
       it('should handle payload with extra metadata', async () => {
         quest.register({
-          type: AchievementType.Incremental,
+          type: BountyType.Incremental,
           id: 'metadata-test',
           name: 'Test',
           description: 'Test metadata',

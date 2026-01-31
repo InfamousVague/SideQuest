@@ -2,10 +2,10 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import {
   SideQuest,
   createMemoryAdapter,
-  AchievementType,
-  type Achievement,
-  type TriggerAchievement,
-  type IncrementalAchievement,
+  BountyType,
+  type Bounty,
+  type TriggerBounty,
+  type IncrementalBounty,
 } from '../src/index.js';
 
 describe('SideQuest', () => {
@@ -48,16 +48,16 @@ describe('SideQuest', () => {
   describe('achievement registration', () => {
     let quest: SideQuest;
 
-    const triggerAchievement: TriggerAchievement = {
-      type: AchievementType.Trigger,
+    const triggerBounty: TriggerBounty = {
+      type: BountyType.Trigger,
       id: 'first-login',
       name: 'Welcome!',
       description: 'Log in for the first time',
       trigger: 'user:login',
     };
 
-    const incrementalAchievement: IncrementalAchievement = {
-      type: AchievementType.Incremental,
+    const incrementalBounty: IncrementalBounty = {
+      type: BountyType.Incremental,
       id: 'collector',
       name: 'Collector',
       description: 'Collect 100 items',
@@ -73,91 +73,91 @@ describe('SideQuest', () => {
 
     describe('register()', () => {
       it('should register a single achievement', () => {
-        quest.register(triggerAchievement);
+        quest.register(triggerBounty);
 
-        const retrieved = quest.getAchievement('first-login');
-        expect(retrieved).toEqual(triggerAchievement);
+        const retrieved = quest.getBounty('first-login');
+        expect(retrieved).toEqual(triggerBounty);
       });
 
       it('should throw error when registering duplicate ID', () => {
-        quest.register(triggerAchievement);
+        quest.register(triggerBounty);
 
-        expect(() => quest.register(triggerAchievement)).toThrow(
-          'Achievement with id "first-login" is already registered'
+        expect(() => quest.register(triggerBounty)).toThrow(
+          'Bounty with id "first-login" is already registered'
         );
       });
 
       it('should allow registering different achievements', () => {
-        quest.register(triggerAchievement);
-        quest.register(incrementalAchievement);
+        quest.register(triggerBounty);
+        quest.register(incrementalBounty);
 
-        expect(quest.getAllAchievements()).toHaveLength(2);
+        expect(quest.getAllBounties()).toHaveLength(2);
       });
     });
 
     describe('registerAll()', () => {
       it('should register multiple achievements', () => {
-        quest.registerAll([triggerAchievement, incrementalAchievement]);
+        quest.registerAll([triggerBounty, incrementalBounty]);
 
-        expect(quest.getAllAchievements()).toHaveLength(2);
-        expect(quest.getAchievement('first-login')).toEqual(triggerAchievement);
-        expect(quest.getAchievement('collector')).toEqual(
-          incrementalAchievement
+        expect(quest.getAllBounties()).toHaveLength(2);
+        expect(quest.getBounty('first-login')).toEqual(triggerBounty);
+        expect(quest.getBounty('collector')).toEqual(
+          incrementalBounty
         );
       });
 
       it('should throw error on duplicate and not register remaining', () => {
-        quest.register(triggerAchievement);
+        quest.register(triggerBounty);
 
         expect(() =>
-          quest.registerAll([triggerAchievement, incrementalAchievement])
-        ).toThrow('Achievement with id "first-login" is already registered');
+          quest.registerAll([triggerBounty, incrementalBounty])
+        ).toThrow('Bounty with id "first-login" is already registered');
 
-        // incrementalAchievement should not have been registered
-        expect(quest.getAchievement('collector')).toBeUndefined();
+        // incrementalBounty should not have been registered
+        expect(quest.getBounty('collector')).toBeUndefined();
       });
 
       it('should handle empty array', () => {
         quest.registerAll([]);
-        expect(quest.getAllAchievements()).toHaveLength(0);
+        expect(quest.getAllBounties()).toHaveLength(0);
       });
     });
 
-    describe('getAchievement()', () => {
+    describe('getBounty()', () => {
       it('should return achievement by ID', () => {
-        quest.register(triggerAchievement);
+        quest.register(triggerBounty);
 
-        const result = quest.getAchievement('first-login');
-        expect(result).toEqual(triggerAchievement);
+        const result = quest.getBounty('first-login');
+        expect(result).toEqual(triggerBounty);
       });
 
       it('should return undefined for unknown ID', () => {
-        const result = quest.getAchievement('nonexistent');
+        const result = quest.getBounty('nonexistent');
         expect(result).toBeUndefined();
       });
     });
 
-    describe('getAllAchievements()', () => {
+    describe('getAllBounties()', () => {
       it('should return empty array when none registered', () => {
-        const result = quest.getAllAchievements();
+        const result = quest.getAllBounties();
         expect(result).toEqual([]);
       });
 
       it('should return all registered achievements', () => {
-        quest.register(triggerAchievement);
-        quest.register(incrementalAchievement);
+        quest.register(triggerBounty);
+        quest.register(incrementalBounty);
 
-        const result = quest.getAllAchievements();
+        const result = quest.getAllBounties();
         expect(result).toHaveLength(2);
-        expect(result).toContainEqual(triggerAchievement);
-        expect(result).toContainEqual(incrementalAchievement);
+        expect(result).toContainEqual(triggerBounty);
+        expect(result).toContainEqual(incrementalBounty);
       });
 
       it('should return a new array (not internal reference)', () => {
-        quest.register(triggerAchievement);
+        quest.register(triggerBounty);
 
-        const result1 = quest.getAllAchievements();
-        const result2 = quest.getAllAchievements();
+        const result1 = quest.getAllBounties();
+        const result2 = quest.getAllBounties();
 
         expect(result1).not.toBe(result2);
         expect(result1).toEqual(result2);

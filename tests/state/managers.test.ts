@@ -262,7 +262,7 @@ describe('ProgressManager', () => {
       await manager.set('b', 20);
       await manager.resetAll();
 
-      expect(manager.getAchievementIdsWithProgress()).toEqual([]);
+      expect(manager.getBountyIdsWithProgress()).toEqual([]);
     });
   });
 

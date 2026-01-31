@@ -157,7 +157,7 @@ export class EventEmitter<TEventMap extends { [key: string]: unknown }> {
    * @example
    * ```typescript
    * emitter.emit('unlock', {
-   *   achievement: myAchievement,
+   *   achievement: myBounty,
    *   record: { unlockedAt: Date.now() },
    * });
    * ```

@@ -94,7 +94,7 @@ const posts100: IncrementalAchievement = {
 ## Use Cases
 
 - **Collection:** Items collected, cards unlocked, badges earned
-- **Activity:** Posts created, comments made, games played
+- **Activity:** Posts created, comments made, sessions completed
 - **Spending:** Total purchases, points spent, currency earned
 - **Engagement:** Pages viewed, features used, days active
 

@@ -1,10 +1,36 @@
 {
   "name": "sidequest",
   "version": "1.0.0",
-  "description": "A simple achievement library",
+  "description": "A flexible, storage-agnostic achievement system for applications",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./react": {
+      "types": "./dist/react/index.d.ts",
+      "import": "./dist/react/index.js"
+    },
+    "./vue": {
+      "types": "./dist/vue/index.d.ts",
+      "import": "./dist/vue/index.js"
+    },
+    "./svelte": {
+      "types": "./dist/svelte/index.d.ts",
+      "import": "./dist/svelte/index.js"
+    },
+    "./solid": {
+      "types": "./dist/solid/index.d.ts",
+      "import": "./dist/solid/index.js"
+    },
+    "./quest": {
+      "types": "./dist/quest/index.d.ts",
+      "import": "./dist/quest/index.js"
+    }
+  },
   "scripts": {
     "build": "tsc",
     "dev": "tsc --watch",
@@ -14,15 +40,47 @@
   },
   "keywords": [
     "achievements",
-    "gamification"
+    "gamification",
+    "onboarding",
+    "progress",
+    "milestones",
+    "react",
+    "vue",
+    "svelte",
+    "solid"
   ],
   "author": "Matt Wisniewski <infamousvague@gmail.com>",
   "license": "ISC",
+  "peerDependencies": {
+    "react": ">=17.0.0",
+    "svelte": ">=4.0.0",
+    "solid-js": ">=1.0.0",
+    "vue": ">=3.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "svelte": {
+      "optional": true
+    },
+    "solid-js": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    }
+  },
   "devDependencies": {
     "@types/node": "^25.1.0",
+    "@types/react": "^19.0.0",
     "@vitest/coverage-v8": "^4.0.18",
     "docsify-cli": "^4.4.4",
+    "react": "^19.0.0",
+    "solid-js": "^1.9.0",
+    "svelte": "^5.0.0",
     "typescript": "^5.9.3",
-    "vitest": "^4.0.18"
+    "vitest": "^4.0.18",
+    "vue": "^3.5.0"
   }
 }

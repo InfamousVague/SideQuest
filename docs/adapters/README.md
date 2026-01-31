@@ -7,8 +7,36 @@ SideQuest uses storage adapters to persist achievement data. The library include
 | Adapter | Environment | Persistence |
 |---------|-------------|-------------|
 | [localStorage](adapters/localstorage.md) | Browser | Persistent |
+| [IndexedDB](adapters/indexeddb.md) | Browser | Persistent |
 | [AsyncStorage](adapters/asyncstorage.md) | React Native | Persistent |
 | [Memory](adapters/memory.md) | Any | Session only |
+| [Redis](adapters/redis.md) | Node.js | Configurable |
+
+## Wrapper Adapters
+
+These adapters wrap other adapters to add functionality:
+
+| Adapter | Purpose |
+|---------|---------|
+| [Cached](adapters/cached.md) | In-memory caching layer with TTL and LRU eviction |
+| [Namespaced](adapters/namespaced.md) | Key prefixing for multi-user/multi-tenant isolation |
+| [Encrypted](adapters/encrypted.md) | Encrypt values (and optionally keys) for security |
+
+Wrapper adapters can be composed together:
+
+```typescript
+// Cached + Encrypted + Namespaced + Redis
+const storage = createCachedAdapter({
+  adapter: createEncryptedAdapter({
+    adapter: createNamespacedAdapter({
+      adapter: createRedisAdapter({ client: redis }),
+      namespace: userId,
+    }),
+    encryption: myEncryption,
+  }),
+  ttl: 60000,
+});
+```
 
 ## StorageAdapter Interface
 

@@ -2,16 +2,16 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import {
   SideQuest,
   createMemoryAdapter,
-  AchievementType,
-  type TriggerAchievement,
-  type IncrementalAchievement,
+  BountyType,
+  type TriggerBounty,
+  type IncrementalBounty,
 } from '../../src/index.js';
 
 describe('Unlock Tracking', () => {
   let quest: SideQuest;
 
-  const triggerAchievement: TriggerAchievement = {
-    type: AchievementType.Trigger,
+  const triggerBounty: TriggerBounty = {
+    type: BountyType.Trigger,
     id: 'first-login',
     name: 'Welcome!',
     description: 'Log in for the first time',
@@ -19,8 +19,8 @@ describe('Unlock Tracking', () => {
     points: 10,
   };
 
-  const incrementalAchievement: IncrementalAchievement = {
-    type: AchievementType.Incremental,
+  const incrementalBounty: IncrementalBounty = {
+    type: BountyType.Incremental,
     id: 'collector',
     name: 'Collector',
     description: 'Collect 100 items',
@@ -33,8 +33,8 @@ describe('Unlock Tracking', () => {
       storage: createMemoryAdapter(),
     });
     await quest.ready;
-    quest.register(triggerAchievement);
-    quest.register(incrementalAchievement);
+    quest.register(triggerBounty);
+    quest.register(incrementalBounty);
   });
 
   describe('unlock()', () => {
@@ -63,7 +63,7 @@ describe('Unlock Tracking', () => {
 
     it('should throw error for unregistered achievement', async () => {
       await expect(quest.unlock('nonexistent')).rejects.toThrow(
-        'Achievement with id "nonexistent" is not registered'
+        'Bounty with id "nonexistent" is not registered'
       );
     });
   });
@@ -97,23 +97,23 @@ describe('Unlock Tracking', () => {
     });
   });
 
-  describe('getUnlockedAchievements()', () => {
+  describe('getUnlockedBounties()', () => {
     it('should return empty array when nothing unlocked', () => {
-      expect(quest.getUnlockedAchievements()).toEqual([]);
+      expect(quest.getUnlockedBounties()).toEqual([]);
     });
 
     it('should return unlocked achievement definitions', async () => {
       await quest.unlock('first-login');
-      const unlocked = quest.getUnlockedAchievements();
+      const unlocked = quest.getUnlockedBounties();
 
       expect(unlocked).toHaveLength(1);
-      expect(unlocked[0]).toEqual(triggerAchievement);
+      expect(unlocked[0]).toEqual(triggerBounty);
     });
 
     it('should return multiple unlocked achievements', async () => {
       await quest.unlock('first-login');
       await quest.unlock('collector');
-      const unlocked = quest.getUnlockedAchievements();
+      const unlocked = quest.getUnlockedBounties();
 
       expect(unlocked).toHaveLength(2);
     });
@@ -155,12 +155,12 @@ describe('Unlock Tracking', () => {
 
       const quest1 = new SideQuest({ storage: adapter });
       await quest1.ready;
-      quest1.register(triggerAchievement);
+      quest1.register(triggerBounty);
       await quest1.unlock('first-login');
 
       const quest2 = new SideQuest({ storage: adapter });
       await quest2.ready;
-      quest2.register(triggerAchievement);
+      quest2.register(triggerBounty);
 
       expect(quest2.isUnlocked('first-login')).toBe(true);
     });
@@ -170,13 +170,13 @@ describe('Unlock Tracking', () => {
 
       const quest1 = new SideQuest({ storage: adapter });
       await quest1.ready;
-      quest1.register(triggerAchievement);
+      quest1.register(triggerBounty);
       const result = await quest1.unlock('first-login');
       const originalTime = result.record.unlockedAt;
 
       const quest2 = new SideQuest({ storage: adapter });
       await quest2.ready;
-      quest2.register(triggerAchievement);
+      quest2.register(triggerBounty);
 
       expect(quest2.getUnlock('first-login')?.unlockedAt).toBe(originalTime);
     });

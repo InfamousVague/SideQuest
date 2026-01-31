@@ -1,7 +1,13 @@
 - [Home](/)
 - [Getting Started](getting-started/)
 - [Defining Achievements](getting-started/defining-achievements.md)
+- [Quest System](quest.md)
 - [API Reference](api/)
+- **Framework Integrations**
+  - [React](react.md)
+  - [Vue](vue.md)
+  - [Svelte](svelte.md)
+  - [Solid](solid.md)
 - **Achievement Types**
   - [Overview](achievements/)
   - [Trigger](achievements/trigger.md)
@@ -12,5 +18,10 @@
 - **Adapters**
   - [Overview](adapters/)
   - [localStorage](adapters/localstorage.md)
+  - [IndexedDB](adapters/indexeddb.md)
   - [AsyncStorage](adapters/asyncstorage.md)
   - [Memory](adapters/memory.md)
+  - [Redis](adapters/redis.md)
+  - [Cached](adapters/cached.md)
+  - [Namespaced](adapters/namespaced.md)
+  - [Encrypted](adapters/encrypted.md)

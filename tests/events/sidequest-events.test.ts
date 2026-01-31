@@ -2,9 +2,9 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import {
   SideQuest,
   createMemoryAdapter,
-  AchievementType,
-  type TriggerAchievement,
-  type IncrementalAchievement,
+  BountyType,
+  type TriggerBounty,
+  type IncrementalBounty,
   type UnlockEventPayload,
   type ProgressEventPayload,
 } from '../../src/index.js';
@@ -12,8 +12,8 @@ import {
 describe('SideQuest Events', () => {
   let quest: SideQuest;
 
-  const triggerAchievement: TriggerAchievement = {
-    type: AchievementType.Trigger,
+  const triggerBounty: TriggerBounty = {
+    type: BountyType.Trigger,
     id: 'first-login',
     name: 'Welcome!',
     description: 'Log in for the first time',
@@ -21,8 +21,8 @@ describe('SideQuest Events', () => {
     points: 10,
   };
 
-  const incrementalAchievement: IncrementalAchievement = {
-    type: AchievementType.Incremental,
+  const incrementalBounty: IncrementalBounty = {
+    type: BountyType.Incremental,
     id: 'collector',
     name: 'Collector',
     description: 'Collect 100 items',
@@ -35,8 +35,8 @@ describe('SideQuest Events', () => {
       storage: createMemoryAdapter(),
     });
     await quest.ready;
-    quest.register(triggerAchievement);
-    quest.register(incrementalAchievement);
+    quest.register(triggerBounty);
+    quest.register(incrementalBounty);
   });
 
   describe('unlock events', () => {
@@ -48,7 +48,7 @@ describe('SideQuest Events', () => {
 
       expect(listener).toHaveBeenCalledTimes(1);
       const payload: UnlockEventPayload = listener.mock.calls[0][0];
-      expect(payload.achievement).toEqual(triggerAchievement);
+      expect(payload.bounty).toEqual(triggerBounty);
       expect(payload.record.unlockedAt).toBeTypeOf('number');
     });
 
@@ -104,7 +104,7 @@ describe('SideQuest Events', () => {
 
       expect(listener).toHaveBeenCalledTimes(1);
       const payload: ProgressEventPayload = listener.mock.calls[0][0];
-      expect(payload.achievement).toEqual(incrementalAchievement);
+      expect(payload.bounty).toEqual(incrementalBounty);
       expect(payload.record.current).toBe(50);
       expect(payload.previous).toBe(0);
     });
@@ -117,7 +117,7 @@ describe('SideQuest Events', () => {
 
       expect(listener).toHaveBeenCalledTimes(1);
       const payload: ProgressEventPayload = listener.mock.calls[0][0];
-      expect(payload.achievement).toEqual(incrementalAchievement);
+      expect(payload.bounty).toEqual(incrementalBounty);
       expect(payload.record.current).toBe(10);
       expect(payload.previous).toBe(0);
     });
@@ -204,30 +204,30 @@ describe('SideQuest Events', () => {
   });
 
   describe('event payload types', () => {
-    it('unlock payload should have achievement and record', async () => {
+    it('unlock payload should have bounty and record', async () => {
       const listener = vi.fn();
       quest.on('unlock', listener);
 
       await quest.unlock('first-login');
 
       const payload: UnlockEventPayload = listener.mock.calls[0][0];
-      expect(payload).toHaveProperty('achievement');
+      expect(payload).toHaveProperty('bounty');
       expect(payload).toHaveProperty('record');
-      expect(payload.achievement.id).toBe('first-login');
+      expect(payload.bounty.id).toBe('first-login');
       expect(payload.record).toHaveProperty('unlockedAt');
     });
 
-    it('progress payload should have achievement, record, and previous', async () => {
+    it('progress payload should have bounty, record, and previous', async () => {
       const listener = vi.fn();
       quest.on('progress', listener);
 
       await quest.setProgress('collector', 50);
 
       const payload: ProgressEventPayload = listener.mock.calls[0][0];
-      expect(payload).toHaveProperty('achievement');
+      expect(payload).toHaveProperty('bounty');
       expect(payload).toHaveProperty('record');
       expect(payload).toHaveProperty('previous');
-      expect(payload.achievement.id).toBe('collector');
+      expect(payload.bounty.id).toBe('collector');
       expect(payload.record).toHaveProperty('current');
       expect(payload.record).toHaveProperty('startedAt');
     });

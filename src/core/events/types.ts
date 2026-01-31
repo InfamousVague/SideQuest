@@ -2,15 +2,15 @@
  * Event type definitions for SideQuest.
  */
 
-import type { Achievement } from '../achievements/index.js';
-import type { UnlockRecord, ProgressRecord } from '../state/index.js';
+import type { Bounty } from '../bounties/index.js';
+import type { UnlockRecord, ProgressRecord, ImportResult } from '../state/index.js';
 
 /**
  * Payload for unlock events.
  */
 export interface UnlockEventPayload {
-  /** The achievement that was unlocked */
-  achievement: Achievement;
+  /** The bounty that was unlocked */
+  bounty: Bounty;
 
   /** The unlock record with timestamp */
   record: UnlockRecord;
@@ -20,8 +20,8 @@ export interface UnlockEventPayload {
  * Payload for progress events.
  */
 export interface ProgressEventPayload {
-  /** The achievement that had progress updated */
-  achievement: Achievement;
+  /** The bounty that had progress updated */
+  bounty: Bounty;
 
   /** The current progress record */
   record: ProgressRecord;
@@ -31,17 +31,45 @@ export interface ProgressEventPayload {
 }
 
 /**
+ * Payload for reset events (when a bounty's unlock is reset for a new cycle).
+ */
+export interface ResetEventPayload {
+  /** The bounty that was reset */
+  bounty: Bounty;
+
+  /** Number of times this bounty has been completed */
+  completionCount: number;
+
+  /** When the next reset will occur */
+  nextResetAt: number;
+}
+
+/**
+ * Payload for state imported events.
+ */
+export interface StateImportedEventPayload {
+  /** The result of the import operation */
+  result: ImportResult;
+}
+
+/**
  * Map of event names to their payload types.
  */
 export interface SideQuestEventMap {
-  /** Fired when an achievement is unlocked */
+  /** Fired when a bounty is unlocked */
   unlock: UnlockEventPayload;
 
-  /** Fired when achievement progress is updated */
+  /** Fired when bounty progress is updated */
   progress: ProgressEventPayload;
 
+  /** Fired when a bounty is reset for a new cycle */
+  reset: ResetEventPayload;
+
+  /** Fired when state is imported */
+  stateImported: StateImportedEventPayload;
+
   /** Index signature for type compatibility */
-  [key: string]: UnlockEventPayload | ProgressEventPayload;
+  [key: string]: UnlockEventPayload | ProgressEventPayload | ResetEventPayload | StateImportedEventPayload;
 }
 
 /**

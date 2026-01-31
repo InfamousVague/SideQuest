@@ -2,25 +2,25 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import {
   SideQuest,
   createMemoryAdapter,
-  AchievementType,
-  type TriggerAchievement,
-  type IncrementalAchievement,
-  type TieredAchievement,
+  BountyType,
+  type TriggerBounty,
+  type IncrementalBounty,
+  type TieredBounty,
 } from '../../src/index.js';
 
 describe('Progress Tracking', () => {
   let quest: SideQuest;
 
-  const triggerAchievement: TriggerAchievement = {
-    type: AchievementType.Trigger,
+  const triggerBounty: TriggerBounty = {
+    type: BountyType.Trigger,
     id: 'first-login',
     name: 'Welcome!',
     description: 'Log in for the first time',
     trigger: 'user:login',
   };
 
-  const incrementalAchievement: IncrementalAchievement = {
-    type: AchievementType.Incremental,
+  const incrementalBounty: IncrementalBounty = {
+    type: BountyType.Incremental,
     id: 'collector',
     name: 'Collector',
     description: 'Collect 100 items',
@@ -28,8 +28,8 @@ describe('Progress Tracking', () => {
     target: 100,
   };
 
-  const tieredAchievement: TieredAchievement = {
-    type: AchievementType.Tiered,
+  const tieredBounty: TieredBounty = {
+    type: BountyType.Tiered,
     id: 'ranks',
     name: 'Ranks',
     description: 'Rank up by collecting',
@@ -46,9 +46,9 @@ describe('Progress Tracking', () => {
       storage: createMemoryAdapter(),
     });
     await quest.ready;
-    quest.register(triggerAchievement);
-    quest.register(incrementalAchievement);
-    quest.register(tieredAchievement);
+    quest.register(triggerBounty);
+    quest.register(incrementalBounty);
+    quest.register(tieredBounty);
   });
 
   describe('getProgress()', () => {
@@ -113,7 +113,7 @@ describe('Progress Tracking', () => {
 
     it('should throw error for unregistered achievement', async () => {
       await expect(quest.setProgress('nonexistent', 50)).rejects.toThrow(
-        'Achievement with id "nonexistent" is not registered'
+        'Bounty with id "nonexistent" is not registered'
       );
     });
   });
@@ -155,7 +155,7 @@ describe('Progress Tracking', () => {
 
     it('should throw error for unregistered achievement', async () => {
       await expect(quest.incrementProgress('nonexistent')).rejects.toThrow(
-        'Achievement with id "nonexistent" is not registered'
+        'Bounty with id "nonexistent" is not registered'
       );
     });
   });
@@ -213,7 +213,7 @@ describe('Progress Tracking', () => {
 
     it('should throw error for unregistered achievement', () => {
       expect(() => quest.isProgressComplete('nonexistent')).toThrow(
-        'Achievement with id "nonexistent" is not registered'
+        'Bounty with id "nonexistent" is not registered'
       );
     });
   });
@@ -224,12 +224,12 @@ describe('Progress Tracking', () => {
 
       const quest1 = new SideQuest({ storage: adapter });
       await quest1.ready;
-      quest1.register(incrementalAchievement);
+      quest1.register(incrementalBounty);
       await quest1.setProgress('collector', 75);
 
       const quest2 = new SideQuest({ storage: adapter });
       await quest2.ready;
-      quest2.register(incrementalAchievement);
+      quest2.register(incrementalBounty);
 
       expect(quest2.getProgress('collector')).toBe(75);
     });
@@ -239,12 +239,12 @@ describe('Progress Tracking', () => {
 
       const quest1 = new SideQuest({ storage: adapter });
       await quest1.ready;
-      quest1.register(incrementalAchievement);
+      quest1.register(incrementalBounty);
       const record1 = await quest1.setProgress('collector', 50);
 
       const quest2 = new SideQuest({ storage: adapter });
       await quest2.ready;
-      quest2.register(incrementalAchievement);
+      quest2.register(incrementalBounty);
       const record2 = quest2.getProgressRecord('collector');
 
       expect(record2?.startedAt).toBe(record1.startedAt);
