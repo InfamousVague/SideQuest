@@ -1,0 +1,16 @@
+- [Home](/)
+- [Getting Started](getting-started/)
+- [Defining Achievements](getting-started/defining-achievements.md)
+- [API Reference](api/)
+- **Achievement Types**
+  - [Overview](achievements/)
+  - [Trigger](achievements/trigger.md)
+  - [Incremental](achievements/incremental.md)
+  - [Timed](achievements/timed.md)
+  - [Streak](achievements/streak.md)
+  - [Tiered](achievements/tiered.md)
+- **Adapters**
+  - [Overview](adapters/)
+  - [localStorage](adapters/localstorage.md)
+  - [AsyncStorage](adapters/asyncstorage.md)
+  - [Memory](adapters/memory.md)

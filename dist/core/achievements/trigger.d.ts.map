@@ -1,0 +1,1 @@
+{"version":3,"file":"trigger.d.ts","sourceRoot":"","sources":["../../../src/core/achievements/trigger.ts"],"names":[],"mappings":"AAAA;;GAEG;AAEH,OAAO,EAAE,eAAe,EAAE,KAAK,eAAe,EAAE,MAAM,WAAW,CAAC;AAElE;;;;;;;;;;;;;;;;;GAiBG;AACH,MAAM,WAAW,kBAAmB,SAAQ,eAAe;IACzD,IAAI,EAAE,eAAe,CAAC,OAAO,CAAC;IAE9B,+CAA+C;IAC/C,OAAO,EAAE,MAAM,CAAC;CACjB"}

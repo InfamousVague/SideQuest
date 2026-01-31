@@ -1,0 +1,28 @@
+{
+  "name": "sidequest",
+  "version": "1.0.0",
+  "description": "A simple achievement library",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "docs": "docsify serve docs",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "keywords": [
+    "achievements",
+    "gamification"
+  ],
+  "author": "Matt Wisniewski <infamousvague@gmail.com>",
+  "license": "ISC",
+  "devDependencies": {
+    "@types/node": "^25.1.0",
+    "@vitest/coverage-v8": "^4.0.18",
+    "docsify-cli": "^4.4.4",
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.18"
+  }
+}
